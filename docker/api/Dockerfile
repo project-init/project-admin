@@ -4,7 +4,7 @@
 
 # Keep in step with the go directive in go.mod and the go version in mise.toml; the weekly devex dependency upgrade
 # moves all three. The golang images set GOTOOLCHAIN=local, so a go.mod version above this tag fails the build.
-ARG GO_IMAGE_TAG=1.27.5-alpine3.24
+ARG GO_IMAGE_TAG=1.27.5-alpine3.25
 FROM --platform=$BUILDPLATFORM golang:${GO_IMAGE_TAG} as base
 
 WORKDIR /service

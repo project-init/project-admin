@@ -3,20 +3,20 @@
 go = "1.27.5"
 golangci-lint = "v2.16.0"
 gotestsum = "1.13.0"
-"github:air-verse/air" = "1.67.5"
+"github:air-verse/air" = "1.69.0"
 
 # App
 "github:tailwindcss/tailwindcss" = "v4.3.5"
 
 # Infrastructure
-opentofu = "1.13.11"
-awscli = "2.43.7"
+opentofu = "1.13.14"
+awscli = "2.44.11"
 
 # SRE and Docs
-"github:project-init/devex" = "v0.41.0"
+"github:project-init/devex" = "v0.41.1"
 
 # Markdown
-oxfmt = "0.82.0"
+oxfmt = "0.85.0"
 
 [settings]
 experimental = true
