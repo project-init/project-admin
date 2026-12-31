@@ -1,0 +1,33 @@
+##@ Linting
+
+[tasks.check]
+description = "Generate, format, and lint"
+run = ["mise run generate", "mise run format", "mise run lint"]
+
+[tasks.format]
+description = "Run all formatters"
+depends = ["format:*"]
+
+[tasks."format:go"]
+run = "go fmt ./..."
+
+[tasks."format:misc"]
+run = "oxfmt ."
+
+[tasks."format:templ"]
+# templ fmt pipes embedded CSS and JS through prettier by default; cat leaves them as they are.
+run = "go tool templ fmt -prettier-command cat -log-level warn frontend/templates"
+
+[tasks."format:terraform"]
+run = "tofu fmt -recursive"
+
+[tasks.lint]
+description = "Run all linters"
+depends = ["lint:*"]
+
+[tasks."lint:dependencies"]
+description = "Fail when Go version pins disagree"
+run = "devex sre dependencies check"
+
+[tasks."lint:go"]
+run = "golangci-lint run --fix"

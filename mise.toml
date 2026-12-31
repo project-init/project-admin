@@ -1,114 +1,22 @@
 [tools]
-bun = "1.3.11"
+# Go
+go = "1.27.5"
+golangci-lint = "v2.16.0"
+gotestsum = "1.13.0"
+"github:air-verse/air" = "1.67.5"
+
+# App
+"github:tailwindcss/tailwindcss" = "v4.3.5"
 
 # Infrastructure
-opentofu = "1.11.5"
-awscli = "2.34.25"
+opentofu = "1.13.11"
+awscli = "2.43.7"
 
-# Internal
-"go:github.com/project-init/devex/cmd/sre" = "v0.10.0"
-"go:github.com/project-init/devex/cmd/workplan" = "v0.10.0"
+# SRE and Docs
+"github:project-init/devex" = "v0.41.0"
+
+# Markdown
+oxfmt = "0.82.0"
 
 [settings]
 experimental = true
-npm.bun = true
-
-# Build
-
-## Local
-
-[tasks.setup]
-run = "bun install"
-
-[tasks.build]
-run = "bun run build"
-
-[tasks.dev-up]
-depends = ["setup", "build"]
-run = "bun run dev"
-
-## Docker
-
-### Builds
-
-[tasks.docker-builder-instance]
-run = "./scripts/docker-builder-instance.sh"
-
-[tasks.bake]
-depends = [
-    "docker-builder-instance",
-]
-env = { DOCKER_BUILD_TARGET = "local", VERSION = "development" }
-run = "docker buildx bake --file docker/docker-bake.hcl --builder te-docker-builder --progress plain --load"
-
-[tasks.bake-final.env]
-DOCKER_BUILD_TARGET = "final"
-VERSION = "{{env.VERSION}}"
-GITHUB_TOKEN = "{{env.GITHUB_TOKEN}}"
-
-[tasks.bake-final]
-depends = [
-    "docker-builder-instance",
-]
-run = "docker buildx bake --file docker/docker-bake.hcl --builder te-docker-builder --progress plain --no-cache --load"
-
-### Services
-
-[tasks.services-up]
-depends = [
-    "down",
-    "bake",
-]
-env = { SERVICE_NAME = "api", RUN_AS_TEST_SERVER = "false" }
-run = "docker compose --env-file .env -f docker/docker-compose.yaml up --wait -d"
-
-[tasks.down]
-run = "docker compose -f docker/docker-compose.yaml down --remove-orphans"
-
-[tasks.logs]
-run = "docker compose -f docker/docker-compose.yaml logs -f"
-
-# Tests
-
-[tasks.unit-tests]
-depends = ["setup"]
-run = "echo 'TODO: add unit tests when there is real logic to test'"
-
-[tasks.integration-tests]
-depends = ["services-up"]
-run = [
-    "mise integration-tests-only",
-    "mise down"
-]
-
-[tasks.integration-tests-only]
-depends = ["setup"]
-run = "bun test .integration.test"
-
-# Linting
-
-[tasks.format]
-depends = ["format-*"]
-
-[tasks.format-prettier-sync]
-run = "sh ./scripts/sync-prettier-config.sh"
-
-[tasks.format-prettier]
-depends = ["setup", "format-prettier-sync"]
-run = "bun run format"
-
-[tasks.format-tofu]
-run = "tofu fmt -recursive"
-
-[tasks.lint]
-depends = ["lint-*"]
-
-[tasks.lint-prettier]
-depends = ["setup", "format-prettier-sync"]
-run = "bun run lint"
-
-# Dependencies
-
-[tasks.update-dependencies]
-run = "bun update"
-depends_post = ["setup"]

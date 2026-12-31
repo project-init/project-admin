@@ -1,0 +1,27 @@
+##@ Development Tasks
+
+[tasks."dev:up"]
+description = "Start every long-running service"
+depends = ["dev:up:*"]
+
+[tasks."dev:up:api"]
+description = "Start the API with hot reload on :9001"
+run = "air -c air.toml"
+env = { CONFIG_FILES = "config/development.yaml" }
+
+[tasks."dev:build:api"]
+description = "Build the API binary"
+run = "mkdir -p /tmp/project-admin && go build -o /tmp/project-admin/api ./cmd/api"
+
+[tasks."dev:bg:api"]
+description = "Rebuild the API and start it in the background, waiting until it is healthy"
+run = ["mise run dev:down:api", "mise run dev:build:api", "scripts/dev/bg-api.sh"]
+env = { CONFIG_FILES = "config/development.yaml" }
+
+[tasks."dev:down"]
+description = "Stop every service"
+depends = ["dev:down:*"]
+
+[tasks."dev:down:api"]
+description = "Stop the native API"
+run = "scripts/dev/down-api.sh"

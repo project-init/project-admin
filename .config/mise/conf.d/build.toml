@@ -1,0 +1,26 @@
+##@ Build and Release
+
+[tasks.docker-builder-instance]
+run = "scripts/build/docker-builder-instance.sh"
+
+[tasks.bake]
+description = "Build the release image locally, tagged development"
+depends = ["docker-builder-instance"]
+env = { DOCKER_BUILD_TARGET = "final", VERSION = "development" }
+run = "docker buildx bake --file docker/docker-bake.hcl --builder te-docker-builder --progress plain --load"
+
+[tasks.bake-final]
+depends = ["docker-builder-instance"]
+env = { DOCKER_BUILD_TARGET = "final", VERSION = "{{env.VERSION}}" }
+run = "docker buildx bake --file docker/docker-bake.hcl --builder te-docker-builder --progress plain --load"
+
+[tasks.push-to-ecr]
+depends = ["bake-final"]
+env = { VERSION = "{{env.VERSION}}" }
+run = [
+  "docker tag project-admin-api:{{env.VERSION}} {{env.ECR_REGISTRY}}.dkr.ecr.us-east-1.amazonaws.com/project-admin-api:{{env.VERSION}}",
+  "docker push {{env.ECR_REGISTRY}}.dkr.ecr.us-east-1.amazonaws.com/project-admin-api:{{env.VERSION}}",
+]
+
+[tasks.ecr-login]
+run = "AWS_PROFILE=core-production aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin {{env.ECR_REGISTRY}}.dkr.ecr.us-east-1.amazonaws.com"

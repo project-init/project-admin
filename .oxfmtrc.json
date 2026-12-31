@@ -1,0 +1,13 @@
+{
+  "ignorePatterns": ["frontend/assets/style/main.css", "frontend/assets/vendor/**"],
+  "sortTailwindcss": {},
+  "overrides": [
+    {
+      "files": ["**/*.md", "**/*.mdx"],
+      "options": {
+        "printWidth": 120,
+        "proseWrap": "always"
+      }
+    }
+  ]
+}

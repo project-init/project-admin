@@ -1,0 +1,4 @@
+##@ Utility
+
+[tasks.release]
+run = "devex sre release --no-wait"

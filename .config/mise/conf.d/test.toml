@@ -1,0 +1,19 @@
+##@ Tests
+
+[tasks.test]
+description = "Run unit and integration tests"
+run = ["mise test:unit", "mise test:integration"]
+
+[tasks."test:unit"]
+description = "Run unit tests"
+run = "gotestsum --format testname -- ./..."
+
+[tasks."test:integration"]
+description = "Start the API, run integration tests against it, and stop it"
+depends = ["dev:bg:api"]
+run = "mise test:integration:only"
+depends_post = ["dev:down:api"]
+
+[tasks."test:integration:only"]
+description = "Run integration tests against an API already on :9001"
+run = "gotestsum --format testname -- -tags=integration_test --count=1 ./..."

@@ -1,0 +1,4 @@
+# BuildKit settings for te-docker-builder (scripts/build/docker-builder-instance.sh). Builds pull Docker Hub images
+# through Google's mirror, which needs no login, and fall back to Docker Hub only when the mirror lacks an image.
+[registry."docker.io"]
+mirrors = ["mirror.gcr.io"]

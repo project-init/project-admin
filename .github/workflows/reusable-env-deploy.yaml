@@ -1,0 +1,100 @@
+name: Reusable Env Deploy
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version of the image to release.
+        type: string
+        required: true
+      environment:
+        description: Target environment for deployment.
+        type: string
+        required: true
+      role-to-assume:
+        description: AWS IAM Role to assume for deployment.
+        type: string
+        required: true
+      region:
+        description: AWS region for deployment.
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  plan:
+    name: Tofu Plan
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: ./terraform/environments/${{ inputs.environment }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install: true
+          install_args: opentofu
+          experimental: true
+          cache: true
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ inputs.role-to-assume }}
+          aws-region: ${{ inputs.region }}
+
+      - name: Tofu Init
+        run: tofu init
+
+      - name: Tofu Plan
+        id: plan
+        run: TF_VAR_service_version=${{ inputs.version }} tofu plan -no-color -out=tfplan
+
+      - name: Save plan output for later apply
+        uses: actions/upload-artifact@v7
+        with:
+          name: tfplan
+          path: ./terraform/environments/${{ inputs.environment }}/tfplan
+
+  apply:
+    name: Tofu Apply
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: ./terraform/environments/${{ inputs.environment }}
+    needs: [plan]
+    environment:
+      name: ${{ inputs.environment }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install: true
+          install_args: opentofu
+          experimental: true
+          cache: true
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ inputs.role-to-assume }}
+          aws-region: ${{ inputs.region }}
+
+      - name: Tofu Init
+        run: tofu init
+
+      - name: Download plan
+        uses: actions/download-artifact@v8
+        with:
+          name: tfplan
+          path: ./terraform/environments/${{ inputs.environment }}
+
+      - name: Tofu Apply
+        run: tofu apply -auto-approve tfplan

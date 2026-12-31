@@ -1,0 +1,52 @@
+name: Reusable Release Image
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version of the image to release.
+        type: string
+        required: true
+
+env:
+  # Placeholder: the AWS account that hosts the ECR repositories.
+  ECR_REGISTRY: "123456789012"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  release-image:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      # The runner logs Docker in to Docker Hub, and Docker Hub can reject that login, which fails every pull. A config of
+      # the job's own leaves Docker logged out of Docker Hub; ECR's login still writes here.
+      - name: Use a Docker config of the job's own
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/docker-config" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install: true
+          install_args: awscli
+          experimental: true
+          cache: true
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: "arn:aws:iam::${{ env.ECR_REGISTRY }}:role/project-admin-github"
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          registries: ${{ env.ECR_REGISTRY }}
+
+      - name: Push to ECR
+        run: mise push-to-ecr
+        env:
+          VERSION: ${{ inputs.version }}

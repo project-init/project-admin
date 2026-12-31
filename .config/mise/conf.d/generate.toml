@@ -1,0 +1,9 @@
+##@ Code Generation
+
+[tasks.generate]
+description = "Regenerate all generated code"
+depends = ["generate:*"]
+
+[tasks."generate:web"]
+description = "Regenerate the templ code and Tailwind stylesheet in frontend"
+run = "scripts/generate/web.sh"

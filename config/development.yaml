@@ -1,0 +1,7 @@
+service:
+  env: development
+  region: us-east-1
+
+logging:
+  level: debug
+  addSource: true

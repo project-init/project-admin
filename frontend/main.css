@@ -1,0 +1,4 @@
+/* The site's stylesheet. `mise generate:web` builds it into assets/style/main.css from the classes in the templates. */
+@import "tailwindcss" source(none);
+
+@source "./templates/**/*.templ";
