@@ -1,37 +1,35 @@
-variable "STAGE" {
-  default = "local"
-}
+# Builds the release image, tagged project-admin-api:<VERSION>, which mise push-to-ecr retags for the ECR repository of
+# the same name.
 
 variable "VERSION" {
   default = "development"
 }
 
-variable "DOCKER_BUILD_TARGET" {}
+variable "DOCKER_BUILD_TARGET" {
+  default = "final"
+}
 
 variable "IMAGE_NAME" {
   default = "project-admin"
 }
 
-variable "ARGS" {
-  default = ""
-}
-
-function "args" {
-  params = []
-  result = { for arg in compact(distinct(split(",", "${ARGS}"))) : split("=", arg)[0] => split("=", arg)[1] }
-}
-
-target "app" {
-  secret = ["type=env,id=GITHUB_TOKEN,env=GITHUB_TOKEN"]
-  target = DOCKER_BUILD_TARGET
+target "base" {
+  context   = "."
   platforms = ["linux/arm64"]
-  dockerfile = "docker/app/Dockerfile"
-  tags = ["${IMAGE_NAME}-app:${VERSION}"]
+  target    = DOCKER_BUILD_TARGET
+}
+
+# The API service, built from cmd/api.
+target "api" {
+  inherits   = ["base"]
+  dockerfile = "docker/api/Dockerfile"
+  tags       = ["${IMAGE_NAME}-api:${VERSION}"]
   args = {
-    VERSION = VERSION
+    SERVICE_NAME = "api"
+    VERSION      = "${VERSION}"
   }
 }
 
 group "default" {
-  targets = ["app"]
+  targets = ["api"]
 }

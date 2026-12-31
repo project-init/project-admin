@@ -1,9 +1,8 @@
 name: Pull Request
 
 on:
+  # Every pull request, whatever its base.
   pull_request:
-    branches:
-      - main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -11,7 +10,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   ci:
@@ -19,5 +17,7 @@ jobs:
     secrets: inherit
 
   lint-and-format:
+    permissions:
+      contents: write
     uses: ./.github/workflows/reusable-ensure-lint-and-format.yaml
     secrets: inherit

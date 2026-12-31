@@ -1,0 +1,22 @@
+# Runs the API (`mise dev:up:api`) with hot reload. air deletes its temp directory on exit.
+tmp_dir = "tmp/api"
+
+[build]
+# Regenerate the templ code and stylesheet before each build. Their output is excluded below, so writing it does not
+# start another build.
+pre_cmd = ["scripts/generate/web.sh"]
+cmd = "go build -o /tmp/project-admin/api ./cmd/api"
+entrypoint = ["/tmp/project-admin/api"]
+include_ext = ["go", "sum", "templ", "css", "js", "yaml"]
+include_dir = ["cmd", "internal", "config", "frontend"]
+exclude_regex = ["_test\\.go$", "_templ\\.go$", "frontend/assets/style/main\\.css$"]
+delay = 200
+send_interrupt = true
+kill_delay = 0
+log = "air_api_errors.log"
+
+[log]
+time = false
+
+[misc]
+clean_on_exit = true

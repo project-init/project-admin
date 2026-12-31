@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  id-token: write
+  contents: write
+  actions: write
+
+jobs:
+  release-image:
+    uses: ./.github/workflows/reusable-release-image.yaml
+    secrets: inherit
+    with:
+      version: ${{ github.ref_name }}
+
+  release:
+    needs: release-image
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      id-token: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Release
+        uses: release-drafter/release-drafter@v7
+        with:
+          name: ${{ github.ref_name }} Release
+          tag: ${{ github.ref_name }}
+          version: ${{ github.ref_name }}
+          publish: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dispatch-deploy-workflow:
+    timeout-minutes: 120
+    runs-on: ubuntu-24.04-arm
+    needs: [release]
+    steps:
+      - name: Trigger Workflow
+        uses: actions/github-script@v9
+        with:
+          script: |
+            github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'deploy.yaml',
+              ref: '${{ github.ref_name }}',
+              inputs: { "version": "${{ github.ref_name }}" }
+            });

@@ -1,18 +1,9 @@
 version: 2
+# Go modules, the mise pins, and the golang image tag are updated by the weekly devex workflow
+# (.github/workflows/update-deps.yaml), so only GitHub Actions stay here.
 updates:
-  # Go
-  - package-ecosystem: 'npm'
-    directory: '/'
-    open-pull-requests-limit: 5
-    schedule:
-      interval: 'monthly'
-    groups:
-      patch:
-        update-types:
-          - 'patch'
-
   # Github Actions
-  - package-ecosystem: 'github-actions'
-    directory: '/'
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: 'monthly'
+      interval: "monthly"

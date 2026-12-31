@@ -1,0 +1,17 @@
+dependencies:
+  # Ecosystems `devex sre dependencies upgrade --all` runs.
+  upgrade: [go, mise]
+  go:
+    # Cross Go minors, so dependencies that need the next release upgrade instead of being held back.
+    target: latest
+    # Services build in the golang image, so each go directive tracks the toolchain exactly.
+    directive: exact
+  # Tools not listed move to their newest release, majors included.
+  mise:
+    policies:
+      # A major can change state handling.
+      opentofu: minor
+      # Majors change the .golangci config format.
+      golangci-lint: minor
+      # A major can rename or drop utilities, and the SSR build still passes.
+      github:tailwindcss/tailwindcss: minor

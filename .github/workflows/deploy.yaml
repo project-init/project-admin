@@ -1,0 +1,45 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to deploy"
+        required: true
+        type: string
+
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to deploy"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+# The account IDs in role-to-assume are placeholders.
+jobs:
+  deploy-staging:
+    uses: ./.github/workflows/reusable-env-deploy.yaml
+    secrets: inherit
+    with:
+      version: ${{ inputs.version }}
+      environment: staging
+      role-to-assume: arn:aws:iam::123456789012:role/project-admin-github
+      region: us-east-1
+    concurrency:
+      group: ${{ github.workflow }}-staging
+      cancel-in-progress: false
+
+  # TODO: uncomment when prod is ready
+  # deploy-production:
+  #   needs: deploy-staging
+  #   uses: ./.github/workflows/reusable-env-deploy.yaml
+  #   secrets: inherit
+  #   with:
+  #     version: ${{ inputs.version }}
+  #     environment: production
+  #     role-to-assume: arn:aws:iam::123456789012:role/project-admin-github
+  #     region: us-east-1

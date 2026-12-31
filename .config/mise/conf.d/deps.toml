@@ -1,0 +1,4 @@
+##@ Dependencies
+
+[tasks."update:dependencies"]
+run = "devex sre dependencies upgrade --all"
